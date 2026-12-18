@@ -157,13 +157,13 @@ def copter_frames():
 
 # ------------------------------------------------------------------ castaways
 
-PW, PH = 20, 30
+PW, PH = 17, 26
 
 
 def person(pose):
-    # 20x30: a big round head, a solid torso, thick limbs; a black rim keeps
+    # 17x26: a big round head, a solid torso, thick limbs; a black rim keeps
     # them readable on sand, rock and sea alike
-    f = 1.33
+    f = 1.15
     s = Sprite(PW, PH)
 
     def L(pts, w):
@@ -194,84 +194,183 @@ def person(pose):
 
 # ------------------------------------------------------------------ the enemy
 
+def shade(img, test, level):
+    """Lay an ordered dither of white over the black body pixels where test(x, y)."""
+    B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b_, a = px[x, y]
+            if a and r == 0 and test(x, y) and B4[y % 4][x % 4] < level:
+                px[x, y] = (255, 255, 255, 255)
+    return img
+
+
 def gunboat():
-    s = Sprite(52, 22)
-    s.poly("ink", [(1, 12), (51, 12), (46, 21), (6, 21)])
-    s.poly("cut", [(8, 15), (44, 15), (43, 17), (9, 17)])
-    for x in range(11, 42, 6):
-        s.ellipse("ink", x, 15.2, x + 2, 16.8)
-    s.rect("ink", 16, 5, 30, 12)
-    s.rect("cut", 18, 7, 21, 10)
-    s.rect("cut", 23, 7, 26, 10)
-    s.rect("ink", 21, 1, 23, 5)                 # funnel
-    s.ellipse("ink", 33, 7, 41, 13)            # turret
-    s.line("ink", [(37, 9), (46, 2)], 2.6)     # the flak gun, up and forward
-    s.line("ink", [(10, 12), (10, 3)], 1.4)    # mast
-    s.poly("ink", [(10, 3), (16, 4.5), (10, 6.5)])
-    return s.image()
+    # a pirate gunboat, facing right: a raked hull with a white band and
+    # portholes, a wheelhouse, a raked funnel, a twin-barrel turret forward,
+    # and a black flag at the stern
+    s = Sprite(60, 28)
+    hull = [(1, 15), (58, 12), (52, 26), (7, 26)]
+    s.poly("ink", hull)
+    s.poly("cut", [(4, 17), (54.5, 14.3), (50.5, 24), (8.6, 24)])
+    s.poly("ink", [(5, 18.2), (54, 15.6), (53.2, 17.4), (5.4, 20)])          # the white band
+    for x in (14, 22, 30, 38):
+        s.ellipse("ink", x, 20.6, x + 2.6, 23.2)                              # portholes
+    # the wheelhouse, with a roof that overhangs
+    s.rect("ink", 18, 6, 34, 15)
+    s.rect("cut", 20, 8.2, 32, 13.4)
+    for x in (21.2, 25.2, 29.2):
+        s.rect("ink", x, 9.2, x + 2, 12.2)
+    s.poly("ink", [(16, 5), (36, 5), (35, 7.2), (17, 7.2)])
+    # the funnel, raked aft, with a black band
+    s.poly("ink", [(23, 5), (28, 5), (26, 0.5), (20, 0.5)])
+    s.poly("cut", [(22.3, 2.4), (26.6, 2.4), (26.2, 3.4), (21.8, 3.4)])
+    # the turret and its twin barrels, up and forward
+    s.ellipse("ink", 38, 8, 48, 15)
+    s.rect("ink", 37, 12, 49, 15)
+    s.ellipse("cut", 41.5, 9.4, 44.5, 12)
+    s.line("ink", [(45, 10), (54.5, 3)], 1.8)
+    s.line("ink", [(46.5, 11.5), (56, 4.6)], 1.8)
+    # the stern mast and its black flag with a skull
+    s.line("ink", [(7, 16), (7, 1.5)], 1.4)
+    s.poly("ink", [(7.6, 1.5), (16, 1.5), (16, 8), (7.6, 8)])
+    s.poly("cut", [(8.8, 2.6), (14.8, 2.6), (14.8, 6.9), (8.8, 6.9)])
+    s.ellipse("ink", 10.4, 3.2, 13.2, 5.6)
+    s.rect("ink", 11, 5.4, 12.6, 6.4)
+    # the bow wave
+    s.line("ink", [(52, 26.5), (57, 23)], 1.2)
+    img = s.image()
+    # shade the lower hull: a dark mass that still reads as a hull
+    return shade(img, lambda x, y: y >= 23 and 8 < x < 52, 4)
 
 
 def gyro(prop):
-    s = Sprite(44, 26)
-    s.rect("ink", 20.5, 3, 23.5, 11)            # rotor mast
-    s.poly("ink", [(9, 13), (24, 10), (34, 12), (37, 16), (32, 20), (12, 19)])
-    s.ellipse("cut", 26, 11.5, 33, 16.5)        # cockpit
-    s.ellipse("ink", 28, 11, 32, 14.5)          # the pilot's head
-    s.line("ink", [(9, 15), (2, 13)], 2)        # tail
-    s.poly("ink", [(1, 8), (5, 13), (4, 18), (0, 17)])
-    # pusher prop behind the cabin, spinning
+    # a pirate autogyro, facing right: a white teardrop fuselage, an open
+    # cockpit with a goggled pilot, a pusher prop, a skull on the fin
+    s = Sprite(50, 30)
+    s.rect("ink", 24, 2, 27, 11)                                # rotor mast
+    s.ellipse("ink", 21.5, 0, 29.5, 4)                          # the hub
+    s.poly("ink", [(12, 13), (22, 9), (34, 9), (42, 12.5), (45, 17), (41, 21.5), (24, 23), (12, 20)])
+    # the open cockpit: a black well, the pilot's head and goggles in it
+    s.poly("cut", [(27, 10.4), (38.6, 10.6), (40.6, 14.2), (27, 14.2)])
+    s.ellipse("ink", 29.6, 6.6, 36, 13)
+    s.rect("cut", 31, 8.4, 36.4, 10.2)
+    s.ellipse("ink", 33.4, 8.6, 35.4, 10)
+    # the scarf streaming back over the fuselage
+    s.line("cut", [(29.6, 12.6), (25, 11.6), (21, 13.2), (17, 12)], 1.5)
+    # a black stripe, and the windscreen
+    s.poly("cut", [(14, 17), (42.6, 17), (42, 18.6), (14.4, 18.6)])
+    s.line("ink", [(39.6, 10.2), (42.2, 6.6)], 1.4)
+    s.line("ink", [(44, 17.6), (49.5, 17.6)], 1.6)              # the nose gun
+    # the tail boom and a white fin with a black skull
+    s.line("ink", [(13, 16), (4, 14)], 2.2)
+    s.poly("ink", [(0.5, 5.5), (7, 6), (8.2, 15), (5, 20), (0.5, 19.5)])
+    s.ellipse("cut", 1.8, 9, 5.8, 13)
+    s.rect("cut", 2.6, 12.4, 5, 14.6)
+    s.ellipse("ink", 2.6, 10.2, 3.8, 11.4)
+    s.ellipse("ink", 3.9, 10.2, 5.1, 11.4)
+    # the pusher prop, spinning
     if prop:
-        s.line("ink", [(7, 9), (8, 20)], 1.8)
+        s.line("ink", [(10.4, 8.5), (10.4, 23.5)], 1.4)
     else:
-        s.line("ink", [(6, 13), (10, 15)], 1.8)
-    s.line("ink", [(20, 19), (18, 24)], 1.6)
-    s.line("ink", [(28, 19), (30, 24)], 1.6)
-    s.ellipse("ink", 15.5, 22, 20.5, 26)
-    s.ellipse("ink", 27.5, 22, 32.5, 26)
+        s.line("ink", [(8, 10.5), (12.8, 21.5)], 1.4)
+    s.ellipse("ink", 9, 14, 12.4, 17.4)
+    # wheels
+    s.line("ink", [(22, 22), (19.5, 26)], 1.4)
+    s.line("ink", [(33, 22), (35.5, 26)], 1.4)
+    s.outline_ellipse(16.5, 24, 22, 29.5, 1.4)
+    s.outline_ellipse(33, 24, 38.5, 29.5, 1.4)
     return s.image()
+
+
+ZW, ZH = 112, 46
 
 
 def zeppelin():
-    s = Sprite(104, 42)
-    # fins at the back (right; the airship faces left)
-    s.poly("ink", [(80, 14), (102, 2), (103, 10), (92, 18)])
-    s.poly("ink", [(80, 24), (102, 36), (103, 28), (92, 20)])
-    s.ellipse("ink", 2, 3, 96, 33)
-    s.ellipse("cut", 4.5, 5.5, 93.5, 30.5)
-    # the gondola and its struts
-    s.line("ink", [(36, 31), (38, 35)], 1.6)
-    s.line("ink", [(58, 31), (56, 35)], 1.6)
-    s.rect("ink", 32, 34, 62, 41)
+    # the pirates' airship, facing left: a ribbed hull shaded underneath, a
+    # skull on its flank, cross fins, a gondola with windows and an engine
+    s = Sprite(ZW, ZH)
+    s.poly("ink", [(84, 15), (108, 2), (110, 11), (96, 19)])
+    s.poly("ink", [(84, 25), (108, 38), (110, 29), (96, 21)])
+    s.poly("cut", [(88, 15.5), (106.5, 5), (107.5, 10.5), (96, 17.5)])
+    s.poly("cut", [(88, 24.5), (106.5, 35), (107.5, 29.5), (96, 22.5)])
+    s.line("ink", [(92, 13), (108, 6.5)], 1)
+    s.line("ink", [(92, 27), (108, 33.5)], 1)
+    s.ellipse("ink", 2, 3, 102, 36)
+    s.ellipse("cut", 4.6, 5.6, 99.4, 33.4)
+    # ribs
+    for x in (18, 32, 46, 60, 74, 87):
+        k = abs(x - 52) / 50
+        h = 14 * (1 - k * k) ** 0.5
+        s.line("ink", [(x, 19.5 - h), (x, 19.5 + h)], 0.9)
+    # a highlight along the top
+    s.line("ink", [(20, 9), (40, 6.8), (64, 6.8), (82, 9)], 1.6)
+    # the skull and crossbones on the flank
+    s.ellipse("cut", 36, 11, 60, 29)
+    s.line("ink", [(39.5, 26.5), (56.5, 13)], 1.8)
+    s.line("ink", [(39.5, 13), (56.5, 26.5)], 1.8)
+    s.ellipse("cut", 42, 11.5, 54, 23)
+    s.rect("cut", 44, 19, 52, 25)
+    s.ellipse("ink", 43, 12.5, 53, 22)
+    s.rect("ink", 45, 20, 51, 24)
+    s.ellipse("cut", 44.6, 15, 47.6, 18.2)
+    s.ellipse("cut", 48.4, 15, 51.4, 18.2)
+    s.rect("cut", 47.4, 21, 48.6, 24)
+    # gondola and engine
+    s.line("ink", [(34, 34), (36, 38)], 1.4)
+    s.line("ink", [(62, 34), (60, 38)], 1.4)
+    s.poly("ink", [(30, 37), (66, 37), (63, 44.5), (34, 44.5)])
+    s.poly("cut", [(32.5, 38.6), (63.6, 38.6), (61.6, 43), (35.2, 43)])
     for x in (36, 42, 48, 54):
-        s.rect("cut", x, 36, x + 3, 39)
-    return s.image()
+        s.rect("ink", x, 39.6, x + 3.4, 41.8)
+    s.ellipse("ink", 66, 37.5, 74, 42.5)
+    s.line("ink", [(75.5, 35), (75.5, 45)], 1.4)
+    img = s.image()
+    # shade the hull's belly
+    cx, cy, rx, ry = 52, 19.5, 47, 14
+    return shade(img, lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 and y > 25, 5)
 
 
 def zeppelin_panels():
-    """A mask of the hull's inside (where main.lua lays its grey)."""
-    s = Sprite(104, 42)
-    s.ellipse("ink", 6, 7, 92, 29)
+    """A mask of the hull (where main.lua flashes it when hit)."""
+    s = Sprite(ZW, ZH)
+    s.ellipse("ink", 6, 7, 98, 32)
     return s.image()
 
 
 def mine():
-    s = Sprite(16, 16)
+    s = Sprite(18, 18)
     for a in range(0, 360, 45):
-        r = math.radians(a)
-        s.line("ink", [(8 + math.cos(r) * 4, 8 + math.sin(r) * 4), (8 + math.cos(r) * 7.2, 8 + math.sin(r) * 7.2)], 1.8)
-    s.ellipse("ink", 3, 3, 13, 13)
-    s.ellipse("cut", 5.6, 5.6, 10.4, 10.4)
-    s.ellipse("ink", 6.8, 6.8, 9.2, 9.2)
-    return s.image()
+        r = math.radians(a + 22.5)
+        x1, y1 = 9 + math.cos(r) * 7.6, 9 + math.sin(r) * 7.6
+        s.line("ink", [(9 + math.cos(r) * 4.5, 9 + math.sin(r) * 4.5), (x1, y1)], 1.6)
+        s.ellipse("ink", x1 - 1.3, y1 - 1.3, x1 + 1.3, y1 + 1.3)
+    s.ellipse("ink", 3.2, 3.2, 14.8, 14.8)
+    s.ellipse("cut", 5.2, 5.2, 12.8, 12.8)
+    s.line("ink", [(6.6, 9), (7.6, 6.8), (9.6, 6)], 1.3)      # a glint
+    img = s.image()
+    return shade(img, lambda x, y: x + y > 19 and (x - 9) ** 2 + (y - 9) ** 2 < 15, 6)
 
 
 def shore_gun():
-    s = Sprite(26, 16)
-    s.ellipse("ink", 1, 8, 25, 20)              # sandbag mound
-    for x in (4, 10, 16):
-        s.line("cut", [(x, 11), (x + 5, 11)], 1)
-    s.ellipse("ink", 8, 4, 18, 12)
-    s.line("ink", [(13, 8), (5, 0.5)], 2.6)     # the barrel, up and back toward home
+    # a cannon on a wheeled carriage behind a sandbag wall, aimed up and back
+    # toward home
+    s = Sprite(30, 20)
+    s.line("ink", [(17, 10), (4, 2)], 4.2)                    # the barrel
+    s.line("cut", [(15, 9), (6, 3.4)], 1.4)
+    for t in (0.3, 0.6):
+        x, y = 17 - 13 * t, 10 - 8 * t
+        s.line("ink", [(x - 1.2, y + 2.4), (x + 1.2, y - 1.6)], 1.4)   # bands
+    s.outline_ellipse(13, 6, 23, 16, 1.6)                     # the wheel
+    for a in range(0, 180, 45):
+        r = math.radians(a)
+        s.line("ink", [(18 - math.cos(r) * 4, 11 - math.sin(r) * 4), (18 + math.cos(r) * 4, 11 + math.sin(r) * 4)], 1)
+    # sandbags, two rows
+    for x in (1, 8.5, 16, 23):
+        s.outline_ellipse(x, 15, x + 7.5, 20, 1.2)
+    for x in (4.5, 20):
+        s.outline_ellipse(x, 11.4, x + 7.5, 16.4, 1.2)
     return s.image()
 
 
@@ -378,6 +477,11 @@ def launcher(t):
 
 def main():
     os.makedirs(IMG, exist_ok=True)
+    # a table whose size changed leaves its old file behind, and pdc would
+    # ship both under one name: clear them first
+    for f in os.listdir(IMG):
+        if "-table-" in f:
+            os.remove(os.path.join(IMG, f))
     sizes = {}
     sizes["copter"] = table("copter", copter_frames())
     sizes["person"] = table("person", [person(p) for p in ("stand", "walk1", "walk2", "wave1", "wave2")])

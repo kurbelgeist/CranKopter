@@ -671,14 +671,10 @@ local function drawZep()
 	end
 	local flip = z.dir > 0 and gfx.kImageFlippedX or gfx.kImageUnflipped
 	blit(zepImg:getImage(1), x - zw // 2, y - zh // 2, flip)
-	-- its hull is a grey mass, panel seams over it
-	gfx.setPattern(DITHER.half)
-	fillEllipseInRect(x - zw // 2 + 10, y - zh // 2 + 8, zw - 30, zh - 22)
-	gfx.setColor(B)
-	for k = -2, 2 do fillRect(x + k * 14, y - zh // 2 + 7, 2, zh - 20) end
-	gfx.setColor(W)
 	if z.flash and z.flash > 0 then
-		fillEllipseInRect(x - zw // 2 + 10, y - zh // 2 + 8, zw - 30, zh - 22)
+		gfx.setPattern(DITHER.halfT)
+		fillEllipseInRect(x - zw // 2 + 8, y - zh // 2 + 6, zw - 26, zh - 18)
+		gfx.setColor(W)
 	end
 	if not z.alive then
 		-- burning: flicker flames off its back
@@ -698,7 +694,7 @@ local function drawGyros()
 			-- the free-spinning rotor above it
 			gfx.setColor(W)
 			local w = math.floor(14 + math.abs(math.sin(clock * 25)) * 8)
-			fillRect(x - w, y - gh // 2 + 2, w * 2, 2)
+			fillRect(x - w, y - gh // 2, w * 2, 2)
 		end
 	end
 end
