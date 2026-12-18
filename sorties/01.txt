@@ -1,0 +1,6 @@
+name: Gull Rock
+boats: 1
+gyro: 0
+zeppelin: 0
+island 430 170 4
+island 790 180 6

@@ -1,0 +1,11 @@
+name: The Teeth
+boats: 2
+gyro: 20
+zeppelin: 0
+island 400 150 3 high
+island 740 180 5 gun
+island 1110 140 4 high
+island 1470 200 5
+mine 570 130
+mine 930 96
+mine 1290 120

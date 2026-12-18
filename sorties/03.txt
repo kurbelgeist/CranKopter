@@ -1,0 +1,9 @@
+name: Lantern Bay
+boats: 2
+gyro: 22
+zeppelin: 0
+island 450 180 5
+island 790 150 4 gun high
+island 1170 190 5
+mine 620 100
+mine 990 140

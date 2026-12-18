@@ -1,0 +1,16 @@
+name: Storm Crown
+boats: 3
+gyro: 12
+zeppelin: 1
+island 420 150 3 high
+island 760 170 4 gun
+island 1100 160 4 high
+island 1450 190 5 gun
+island 1810 150 4 high
+island 2160 200 6 gun
+mine 590 120
+mine 930 96
+mine 1275 140
+mine 1630 110
+mine 1985 130
+mine 2340 100

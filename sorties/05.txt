@@ -1,0 +1,11 @@
+name: Widow's Reach
+boats: 2
+gyro: 18
+zeppelin: 1
+island 460 200 5
+island 830 150 4 high
+island 1170 170 4 gun
+island 1540 180 5 high
+mine 650 110
+mine 1000 140
+mine 1355 100

@@ -1,0 +1,8 @@
+name: Tern Shoals
+boats: 1
+gyro: 26
+zeppelin: 0
+island 420 160 3
+island 760 170 5
+island 1110 180 4
+mine 600 118

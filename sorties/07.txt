@@ -1,0 +1,14 @@
+name: Skerry Run
+boats: 3
+gyro: 14
+zeppelin: 1
+island 430 160 4 high
+island 780 150 4 gun high
+island 1120 200 5
+island 1490 160 4 gun
+island 1850 190 5 high
+mine 605 140
+mine 950 96
+mine 1305 128
+mine 1670 104
+mine 2030 120

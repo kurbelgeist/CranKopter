@@ -1,0 +1,13 @@
+name: Fogbank Isles
+boats: 3
+gyro: 16
+zeppelin: 1
+island 420 150 3 high
+island 760 170 5 gun
+island 1110 180 4
+island 1460 150 4 gun high
+island 1810 190 4
+mine 590 100
+mine 935 140
+mine 1285 110
+mine 1635 130
