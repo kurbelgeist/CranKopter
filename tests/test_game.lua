@@ -286,9 +286,10 @@ do
 	ok(st.cop.x ~= cx, "the demo copter flies")
 	taps.a = true
 	frames(1)
-	ok(mode == "title", "A leaves the demo")
-	frames(3)
-	ok(mode == "title", "and does not start a game by itself")
+	ok(mode == "play", "A in the demo starts a game, as its plate says")
+	st.score = 88888
+	playdate.gameWillTerminate()
+	ok(stored.best == 88888, "quitting mid-run keeps the best")
 end
 
 print(("%d passed, %d failed"):format(passes, fails))

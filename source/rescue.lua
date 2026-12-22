@@ -60,8 +60,9 @@ end
 -- ------------------------------------------------------------ rng
 
 local function rng(R)
-	R.seed = (R.seed * 1103515245 + 12345) % 2147483648
-	return R.seed / 2147483648
+	-- (integers only: Playdate numbers are 32-bit, and "% 2^31" makes a float there)
+	R.seed = (R.seed * 1103515245 + 12345) & 0x7fffffff
+	return (R.seed >> 7) / 16777216
 end
 local function rr(R, a, b) return a + (b - a) * rng(R) end
 
@@ -299,12 +300,14 @@ local function land(R, evs, kind, gy, idx)
 		end
 	end
 	if v <= R_.FEATHER then
-		R.feathers = R.feathers + 1
+		if c.flown then R.feathers = R.feathers + 1 end
 		emit(evs, "land", { x = c.x, y = gy, soft = true })
-		addScore(R, evs, R_.PTS.feather, c.x, gy - 34)
+		-- (only after a real flight: hopping on the pad is no living)
+		if c.flown then addScore(R, evs, R_.PTS.feather, c.x, gy - 34) end
 	else
 		emit(evs, "land", { x = c.x, y = gy, soft = false })
 	end
+	c.flown = nil
 end
 
 local function steerCopter(R, inp, dt, evs)
@@ -317,6 +320,7 @@ local function steerCopter(R, inp, dt, evs)
 		if inp.down then lever = lever + 55 * dt end
 	end
 	local kind, gy, idx = R_.ground(R, c.x)
+	if not c.landed and gy - c.y > 40 then c.flown = true end
 	if c.landed then
 		c.ty = clamp(c.ty + lever, R_.CEIL, c.y)
 		if c.ty < c.y - 10 then

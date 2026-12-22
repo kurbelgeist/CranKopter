@@ -5,8 +5,9 @@
 Pilot = {}
 
 local function rnd(P)
-	P.s = ((P.s or P.seed or 1) * 1103515245 + 12345) % 2147483648
-	return P.s / 2147483648
+	-- (integers only: Playdate numbers are 32-bit, and "% 2^31" makes a float there)
+	P.s = ((P.s or P.seed or 1) * 1103515245 + 12345) & 0x7fffffff
+	return (P.s >> 7) / 16777216
 end
 
 local function clamp(v, a, b) return v < a and a or (v > b and b or v) end

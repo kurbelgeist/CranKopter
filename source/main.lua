@@ -280,11 +280,24 @@ menu:addOptionsMenuItem("lever", { "steady", "quick", "reverse" }, save.lever, f
 end)
 menu:addCheckmarkMenuItem("music", save.music, function(on) save.music = on; writeSave() end)
 
+-- a run in progress that beats the best is kept if the game is left mid-run
+-- (Home, sleep, the system menu): game over is not the only way out
+local function keepBest()
+	if mode == "play" and st.score > save.best then
+		save.best, save.bestSortie, newBest = st.score, st.sortie, true
+		writeSave()
+	end
+end
+function pd.gameWillPause() keepBest() end
+function pd.gameWillTerminate() keepBest() end
+function pd.deviceWillSleep() keepBest() end
+
 -- cranking inside the system menu must not move the copter on resume
 function pd.gameWillResume()
 	lastCrank = pd.getCrankPosition()
 	lastMs = pd.getCurrentTimeMilliseconds()
 end
+pd.deviceDidUnlock = pd.gameWillResume   -- unlocking does not go through resume
 
 local function readInput()
 	local pos = pd.getCrankPosition()
@@ -1203,7 +1216,9 @@ function pd.update()
 	elseif mode == "demo" then
 		titleT = titleT + dt
 		titleCrank = math.max(0, titleCrank + math.abs(inp.crank) - 40 * dt)
-		if inp.a or inp.b or titleCrank > 90 or titleT > 60 or st.over then
+		-- the plate says "crank or A to fly": that is what they do
+		if inp.a or titleCrank > 90 then titleCrank = 0 startGame() return end
+		if inp.b or titleT > 60 or st.over then
 			titleCrank = 0
 			mode, titleT = "title", 0
 			st = Rescue.new(LEVER[save.lever], seed())

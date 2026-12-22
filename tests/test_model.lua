@@ -113,10 +113,13 @@ end
 do
 	local R = fresh()
 	local isl = R.S.islands[1]
-	place(R, isl.x + 60, Rescue.GROUND - 40)
+	place(R, isl.x + 60, Rescue.GROUND - 60)
 	R.cop.ty = Rescue.GROUND
-	local got = run(R, 60, {})
+	local got = run(R, 90, {})
 	ok(got.land == 1 and R.feathers == 1 and R.score == Rescue.PTS.feather, "a soft hand: a feather landing, +50")
+	run(R, 3, { crank = 20 })
+	run(R, 30, { crank = -4 })
+	ok(R.cop.landed and R.score == Rescue.PTS.feather, "a hop on the spot earns nothing")
 	R = fresh()
 	place(R, isl.x + 60, Rescue.GROUND - 60)
 	R.cop.ty = Rescue.SEA + 30
