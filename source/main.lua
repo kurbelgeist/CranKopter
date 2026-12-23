@@ -1083,6 +1083,12 @@ local function drawTally()
 		gfx.setLineWidth(1)
 		whiteText("ALL HOME", 332 - gfx.getTextSize("ALL HOME") // 2, 168)
 	end
+	if st.phaseT > 3.2 and math.floor(clock * 2) % 2 == 0 then
+		gfx.setColor(B)
+		fillRect(128, 206, 144, 22)
+		crankIcon(142, 217, clock * 4)
+		whiteText("crank or A", 156, 208)
+	end
 end
 
 -- ------------------------------------------------------------------ music
@@ -1229,7 +1235,8 @@ function pd.update()
 	end
 	local evs = Rescue.tick(st, inp, dt)
 	for _, e in ipairs(evs) do
-		if e.kind == "restart" or e.kind == "sortie" then newBest = false resetFx() end
+		if e.kind == "restart" then newBest = false end
+		if e.kind == "restart" or e.kind == "sortie" then resetFx() end
 		if e.kind == "over" and mode == "play" and e.score > save.best then
 			save.best, save.bestSortie, newBest = e.score, e.sortie, true
 		end

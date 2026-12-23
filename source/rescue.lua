@@ -303,7 +303,7 @@ local function land(R, evs, kind, gy, idx)
 		if c.flown then R.feathers = R.feathers + 1 end
 		emit(evs, "land", { x = c.x, y = gy, soft = true })
 		-- (only after a real flight: hopping on the pad is no living)
-		if c.flown then addScore(R, evs, R_.PTS.feather, c.x, gy - 34) end
+		if c.flown and R.feathers <= R.S.total then addScore(R, evs, R_.PTS.feather, c.x, gy - 34) end
 	else
 		emit(evs, "land", { x = c.x, y = gy, soft = false })
 	end
