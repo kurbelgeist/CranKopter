@@ -2,3 +2,4 @@
 *.pdx.zip
 poser_src/
 .DS_Store
+__pycache__/
